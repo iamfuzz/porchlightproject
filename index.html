@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Porch Light Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #1a2744;
+      --deep:   #0f1a33;
+      --amber:  #e8a02a;
+      --gold:   #f5c842;
+      --cream:  #fdf8f0;
+      --warm:   #f9f0dc;
+      --text:   #2c2c2c;
+      --muted:  #5a5a6a;
+      --white:  #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      background: var(--white);
+      line-height: 1.7;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem 2.5rem;
+      background: rgba(15, 26, 51, 0.95);
+      backdrop-filter: blur(8px);
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-donate {
+      background: var(--amber);
+      color: var(--deep) !important;
+      padding: 0.5rem 1.25rem;
+      border-radius: 50px;
+      font-weight: 600 !important;
+    }
+    .nav-donate:hover { background: var(--gold) !important; color: var(--deep) !important; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% 110%, rgba(232,160,42,0.28) 0%, transparent 65%),
+        radial-gradient(ellipse at 20% 80%, rgba(232,160,42,0.10) 0%, transparent 50%),
+        linear-gradient(170deg, #0d1829 0%, #1a2744 45%, #0f1a33 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 7rem 1.5rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 15% 20%, rgba(255,255,255,0.35) 0%, transparent 100%),
+        radial-gradient(1px 1px at 72% 12%, rgba(255,255,255,0.3) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 38% 8%, rgba(255,255,255,0.25) 0%, transparent 100%),
+        radial-gradient(1px 1px at 88% 35%, rgba(255,255,255,0.2) 0%, transparent 100%),
+        radial-gradient(1px 1px at 5% 55%, rgba(255,255,255,0.2) 0%, transparent 100%),
+        radial-gradient(1px 1px at 60% 30%, rgba(255,255,255,0.15) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 92% 60%, rgba(255,255,255,0.2) 0%, transparent 100%),
+        radial-gradient(1px 1px at 28% 42%, rgba(255,255,255,0.15) 0%, transparent 100%);
+      pointer-events: none;
+    }
+    .hero-logo {
+      width: min(420px, 75vw);
+      margin-bottom: 2rem;
+      filter: drop-shadow(0 4px 32px rgba(232,160,42,0.4));
+      position: relative;
+      z-index: 1;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      color: var(--white);
+      line-height: 1.15;
+      max-width: 720px;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.4);
+      position: relative;
+      z-index: 1;
+    }
+    .hero h1 span { color: var(--gold); }
+    .hero p {
+      margin-top: 1.5rem;
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: rgba(255,255,255,0.85);
+      max-width: 560px;
+      font-weight: 300;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-cta {
+      margin-top: 2.5rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.9rem 2.2rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--amber);
+      color: var(--deep);
+    }
+    .btn-primary:hover { background: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,160,42,0.45); }
+    .btn-outline {
+      border: 2px solid rgba(255,255,255,0.7);
+      color: var(--white);
+    }
+    .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.12); transform: translateY(-2px); }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(255,255,255,0.5);
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      animation: bounce 2s infinite;
+    }
+    .scroll-hint::after { content: ' ↓'; }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ── SECTION BASE ── */
+    section { padding: 5rem 1.5rem; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.75rem;
+    }
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      line-height: 1.2;
+      color: var(--navy);
+      margin-bottom: 1.25rem;
+    }
+    .lead {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 680px;
+    }
+
+    /* ── MISSION ── */
+    .mission { background: var(--cream); }
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+    .mission-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 2rem;
+      border-top: 4px solid var(--amber);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+    .mission-card .icon {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+    .mission-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      color: var(--navy);
+      margin-bottom: 0.6rem;
+    }
+    .mission-card p { font-size: 0.95rem; color: var(--muted); }
+
+    /* ── BRADY ── */
+    .brady {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--deep) 100%);
+      color: var(--white);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .brady::before {
+      content: '';
+      position: absolute;
+      top: -100px; right: -100px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(232,160,42,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .brady::after {
+      content: '';
+      position: absolute;
+      bottom: -120px; left: -80px;
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, rgba(232,160,42,0.1) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .brady .container { position: relative; z-index: 1; }
+    .brady .section-label { color: var(--gold); }
+    .brady h2 { color: var(--white); }
+    .flame {
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+    .brady-quote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+      font-style: italic;
+      color: rgba(255,255,255,0.9);
+      max-width: 700px;
+      margin: 1.5rem auto;
+      line-height: 1.6;
+    }
+    .brady-body {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.75);
+      max-width: 660px;
+      margin: 0 auto 2.5rem;
+    }
+    .brady-stats {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+      margin: 2.5rem 0;
+      padding: 2rem;
+      background: rgba(255,255,255,0.06);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--gold);
+      display: block;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.6);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .brady .btn-primary { margin-top: 0.5rem; font-size: 1.1rem; padding: 1rem 2.8rem; }
+    .brady-body { margin-bottom: 1.5rem; }
+
+    /* ── HOW TO HELP ── */
+    .help { background: var(--warm); }
+    .help-ways {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+    .help-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 1.75rem;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .help-card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(0,0,0,0.1); }
+    .help-card .icon { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+    .help-card h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--navy); margin-bottom: 0.5rem; }
+    .help-card p { font-size: 0.88rem; color: var(--muted); }
+
+    /* ── CONTACT ── */
+    .contact {
+      background: var(--navy);
+      color: var(--white);
+      text-align: center;
+    }
+    .contact h2 { color: var(--white); }
+    .contact .lead { color: rgba(255,255,255,0.7); margin: 0 auto 2.5rem; }
+    .contact-grid {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+    .contact-item { text-align: center; }
+    .contact-item .icon { font-size: 1.8rem; display: block; margin-bottom: 0.5rem; }
+    .contact-item a {
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+    .contact-item a:hover { text-decoration: underline; }
+    .contact-item p { font-size: 0.8rem; color: rgba(255,255,255,0.45); margin-top: 0.2rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--deep);
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.35);
+    }
+    footer a { color: rgba(255,255,255,0.5); text-decoration: none; }
+    footer a:hover { color: var(--gold); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      nav { padding: 0.9rem 1.25rem; }
+      .nav-links { display: none; }
+      .brady-stats { gap: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <ul class="nav-links">
+    <li><a href="#mission">Our Mission</a></li>
+    <li><a href="#brady">Brady's Scholarship</a></li>
+    <li><a href="#help">Get Involved</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="https://www.zeffy.com/en-US/donation-form/donate-in-memory-of-brady-smith" target="_blank" class="nav-donate">Donate</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <img src="PLProjectNewLogo_final.png" alt="The Porch Light Project" class="hero-logo" />
+  <h1>A <span>Light Left On</span><br />for Those Finding Their Way</h1>
+  <p>We stand alongside survivors of domestic abuse, those navigating mental health crises, and families walking through grief — because no one should face the dark alone.</p>
+  <div class="hero-cta">
+    <a href="https://www.zeffy.com/en-US/donation-form/donate-in-memory-of-brady-smith" target="_blank" class="btn btn-primary">Donate to Brady's Scholarship</a>
+    <a href="#mission" class="btn btn-outline">Our Mission</a>
+  </div>
+  <span class="scroll-hint">Scroll to learn more</span>
+</section>
+
+<!-- MISSION -->
+<section class="mission" id="mission">
+  <div class="container">
+    <p class="section-label">Who We Are</p>
+    <h2>Keeping the Porch Light On</h2>
+    <p class="lead">The Porch Light Project was born from the belief that every person — no matter how lost or hopeless things feel — deserves to know that someone is waiting, watching, and ready to help them find their way home.</p>
+
+    <div class="mission-grid">
+      <div class="mission-card">
+        <div class="icon">🛡️</div>
+        <h3>Domestic Abuse Survivors</h3>
+        <p>We work to connect survivors with resources, safe housing pathways, and support networks that help them step out of the shadows and into safety.</p>
+      </div>
+      <div class="mission-card">
+        <div class="icon">🧠</div>
+        <h3>Mental Health Awareness</h3>
+        <p>Too many people suffer in silence because the stigma around mental health is louder than the help available. We believe in a world where seeking support is seen as courage — and we're committed to amplifying that message in every community we reach.</p>
+      </div>
+      <div class="mission-card">
+        <div class="icon">💛</div>
+        <h3>Turning Grief Into Purpose</h3>
+        <p>When someone is gone too soon, the question becomes: how do we honor them? For us, the answer is action. Our first real fundraiser is the Brady Smith Memorial Scholarship — a living tribute to a bright life, and a hand extended to the next person who needs it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BRADY -->
+<section class="brady" id="brady">
+  <div class="container">
+    <span class="flame">🕯️</span>
+    <p class="section-label">In Loving Memory</p>
+    <h2>The Brady Smith Memorial Scholarship</h2>
+
+    <p class="brady-quote">"The light doesn't go out just because we can no longer see it."</p>
+
+    <p class="brady-body">
+      Brady Smith was a son, a best friend, and a bright presence whose absence has left a permanent mark on everyone who knew him. Nearly two years ago, we lost Brady far too soon. Rather than let that loss be the end of his story, the people who loved him chose to turn their grief into action.
+    </p>
+    <p class="brady-body">
+      The Brady Smith Memorial Scholarship honors his memory by investing in young people who carry the same spark he had — and who may need a helping hand to keep it burning. Every dollar donated goes directly to students in need, administered through Zeffy so that <strong>100% of your contribution reaches the mission.</strong>
+    </p>
+
+    <a href="https://www.zeffy.com/en-US/donation-form/donate-in-memory-of-brady-smith" target="_blank" class="btn btn-primary">
+      Donate in Brady's Memory →
+    </a>
+  </div>
+</section>
+
+<!-- HOW TO HELP -->
+<section class="help" id="help">
+  <div class="container">
+    <p class="section-label">Get Involved</p>
+    <h2>How You Can Help Keep the Light On</h2>
+    <p class="lead">Whether you give $5 or $500, your contribution tells someone in the dark that they are not forgotten.</p>
+
+    <div class="help-ways">
+      <div class="help-card">
+        <span class="icon">💸</span>
+        <h3><a href="https://www.zeffy.com/en-US/donation-form/donate-in-memory-of-brady-smith" target="_blank" style="color:inherit;text-decoration:none;">Make a Donation</a></h3>
+        <p>Give once or set up a recurring gift to Brady's scholarship fund. Every dollar goes directly to the mission — no platform fees.</p>
+      </div>
+      <div class="help-card">
+        <span class="icon">📣</span>
+        <h3>Spread the Word</h3>
+        <p>Share our mission with your community. Awareness is often the first step toward change — and it costs nothing.</p>
+      </div>
+      <div class="help-card">
+        <span class="icon">✉️</span>
+        <h3>Partner With Us</h3>
+        <p>Organizations, businesses, and community groups — we'd love to explore how we can build something meaningful together.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="container">
+    <p class="section-label">Reach Out</p>
+    <h2>We'd Love to Hear from You</h2>
+    <p class="lead">Whether you have questions, want to get involved, or simply need someone to talk to — our door is open.</p>
+
+    <div class="contact-grid">
+      <div class="contact-item">
+        <span class="icon">📧</span>
+        <a href="mailto:porchlightproject@gmail.com">porchlightproject@gmail.com</a>
+        <p>Email us anytime</p>
+      </div>
+      <div class="contact-item">
+        <span class="icon">📞</span>
+        <a href="tel:+18285165654">(828) 516-5654</a>
+        <p>Call or text</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 3rem;">
+      <a href="https://www.zeffy.com/en-US/donation-form/donate-in-memory-of-brady-smith" target="_blank" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2.8rem;">
+        Donate to Brady's Scholarship →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2024 The Porch Light Project &nbsp;|&nbsp; <a href="mailto:porchlightproject@gmail.com">porchlightproject@gmail.com</a> &nbsp;|&nbsp; <a href="tel:+18285165654">(828) 516-5654</a></p>
+</footer>
+
+</body>
+</html>
