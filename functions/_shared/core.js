@@ -24,6 +24,7 @@ const SCHEMA = [
      email TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL,
      must_change INTEGER NOT NULL DEFAULT 1, failures INTEGER NOT NULL DEFAULT 0,
      locked_until INTEGER NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS reviewers (email TEXT PRIMARY KEY)`,
   `CREATE TABLE IF NOT EXISTS sessions (
      token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,

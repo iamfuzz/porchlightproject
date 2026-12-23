@@ -1,4 +1,5 @@
-// Admin endpoints. Everything except login requires a valid session.
+// Endpoints for admins and reviewers. Everything except login requires a valid session.
+// Admins are listed in ADMIN_EMAILS; reviewers are added by an admin and can only grade.
 import {
   HttpError, json, getSettings, setSetting, randomHex, sha256, hashPassword, safeEqual,
 } from './core.js';
@@ -17,11 +18,20 @@ const readToken = (request) =>
 const allowedEmails = (env) =>
   (env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
 
-// An admin's row is created on first login, from the starting password set in Cloudflare.
-async function findAdmin(env, email) {
-  if (!allowedEmails(env).includes(email)) return null;
+async function roleOf(env, email) {
+  if (allowedEmails(env).includes(email)) return 'admin';
+  const reviewer = await env.DB.prepare('SELECT 1 FROM reviewers WHERE email = ?').bind(email).first();
+  return reviewer ? 'reviewer' : null;
+}
+
+// The admins table holds passwords for both roles. An admin's row is created on first login,
+// from the starting password set in Cloudflare; a reviewer's is created when they are added.
+async function findAccount(env, email) {
+  const role = await roleOf(env, email);
+  if (!role) return null;
   const select = () => env.DB.prepare('SELECT * FROM admins WHERE email = ?').bind(email).first();
   const existing = await select();
+  if (role === 'reviewer') return existing;
   if (existing || !env.ADMIN_INITIAL_PASSWORD) return existing;
   const salt = randomHex(16);
   await env.DB.prepare('INSERT OR IGNORE INTO admins (email, salt, hash) VALUES (?, ?, ?)')
@@ -46,7 +56,7 @@ export async function login(request, env) {
   const password = String(body.password || '').slice(0, 200);
   const wrong = new HttpError(401, 'Wrong email or password.');
 
-  const admin = await findAdmin(env, email);
+  const admin = await findAccount(env, email);
   if (!admin) throw wrong;
   if (admin.locked_until > Date.now()) {
     throw new HttpError(429, `Too many wrong tries. Wait ${LOCK_MINUTES} minutes.`);
@@ -66,14 +76,15 @@ export async function login(request, env) {
   return json({ mustChange: !!admin.must_change }, 200, { 'Set-Cookie': await startSession(env, email) });
 }
 
-async function currentAdmin(request, env) {
+async function currentUser(request, env) {
   const token = readToken(request);
   const row = token && await env.DB.prepare(
     `SELECT a.* FROM sessions s JOIN admins a ON a.email = s.email
      WHERE s.token_hash = ? AND s.expires_at > ?`,
   ).bind(await sha256(token), Date.now()).first();
-  if (!row || !allowedEmails(env).includes(row.email)) throw new HttpError(401, 'Please log in.');
-  return row;
+  const role = row && await roleOf(env, row.email);
+  if (!role) throw new HttpError(401, 'Please log in.');
+  return { ...row, role };
 }
 
 async function changePassword(request, env, admin) {
@@ -117,6 +128,36 @@ async function listSubmissions(env, grader, showName) {
       ...(showName(s) ? { name: s.name, email: s.email } : {}),
     };
   }).sort((a, b) => (b.average ?? -1) - (a.average ?? -1));
+}
+
+// Adds a reviewer, or gives an existing one a new temporary password.
+async function addReviewer(request, env) {
+  const body = await request.json();
+  const email = String(body.email || '').trim().toLowerCase();
+  if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new HttpError(400, 'Please enter a valid email address.');
+  }
+  if (allowedEmails(env).includes(email)) throw new HttpError(400, 'That address is already an admin.');
+  const password = randomHex(6);
+  const salt = randomHex(16);
+  await env.DB.batch([
+    env.DB.prepare('INSERT OR IGNORE INTO reviewers (email) VALUES (?)').bind(email),
+    env.DB.prepare(
+      `INSERT INTO admins (email, salt, hash) VALUES (?1, ?2, ?3)
+       ON CONFLICT(email) DO UPDATE SET salt = ?2, hash = ?3, must_change = 1, failures = 0, locked_until = 0`,
+    ).bind(email, salt, await hashPassword(env, password, salt)),
+    env.DB.prepare('DELETE FROM sessions WHERE email = ?').bind(email),
+  ]);
+  return json({ email, password });
+}
+
+// Scores already given stay in the averages.
+async function removeReviewer(request, env) {
+  const email = String((await request.json()).email || '');
+  if (allowedEmails(env).includes(email)) throw new HttpError(400, 'Admins cannot be removed here.');
+  await env.DB.batch(['reviewers', 'admins', 'sessions']
+    .map((table) => env.DB.prepare(`DELETE FROM ${table} WHERE email = ?`).bind(email)));
+  return json({ ok: true });
 }
 
 async function score(request, env, admin, id) {
@@ -219,7 +260,7 @@ export async function admin(request, env, parts) {
   const route = `${request.method} ${action}`;
   if (route === 'POST login') return login(request, env);
 
-  const me = await currentAdmin(request, env);
+  const me = await currentUser(request, env);
   if (route === 'POST password') return changePassword(request, env, me);
   if (route === 'POST logout') {
     await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(readToken(request))).run();
@@ -228,14 +269,29 @@ export async function admin(request, env, parts) {
   // Nothing about any essay is reachable until the starting password has been replaced.
   if (me.must_change) throw new HttpError(403, 'Change your password first.');
 
+  const isAdmin = me.role === 'admin';
   if (route === 'GET data') {
     const settings = await getSettings(env);
-    const submissions = await listSubmissions(env, me.email, (s) => settings.revealed && s.status === 'winner');
-    return json({ email: me.email, settings, submissions });
+    const showName = (s) => isAdmin && settings.revealed && s.status === 'winner';
+    let submissions = await listSubmissions(env, me.email, showName);
+    if (!isAdmin) {
+      // Reviewers see no one else's scores, and no ranking or status that would hint at them.
+      submissions = submissions
+        .sort((a, b) => a.created.localeCompare(b.created))
+        .map(({ id: number, text, fileType, myPoints }) => ({ id: number, text, fileType, myPoints }));
+      return json({ email: me.email, role: me.role, settings: { criteria: settings.criteria }, submissions });
+    }
+    const { results } = await env.DB.prepare('SELECT email FROM reviewers ORDER BY email').all();
+    return json({ email: me.email, role: me.role, settings, submissions, reviewers: results.map((r) => r.email) });
   }
   if (route === 'GET file') return file(env, id);
-  if (route === 'GET export') return exportCsv(env, me);
   if (route === 'POST score') return score(request, env, me, id);
+
+  // Everything below is for admins only.
+  if (!isAdmin) throw new HttpError(403, 'Only an admin can do that.');
+  if (route === 'POST reviewer') return addReviewer(request, env);
+  if (route === 'POST reviewer-remove') return removeReviewer(request, env);
+  if (route === 'GET export') return exportCsv(env, me);
   if (route === 'POST status') return setStatus(request, env, id);
   if (route === 'POST settings') return saveSettings(request, env);
   if (route === 'POST reveal') {

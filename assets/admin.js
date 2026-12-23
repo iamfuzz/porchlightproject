@@ -45,8 +45,8 @@ async function run(action, success = '') {
   }
 }
 
-function card(s, criteria) {
-  const labels = criteria.length ? criteria : ['Overall'];
+function card(s, criteria, isAdmin) {
+  const labels = criteria.length ? criteria : ['Score (0 to 10)'];
   const inputs = labels.map((_, i) => el('input', {
     type: 'number', min: 0, max: 10, step: 0.5, required: true, value: s.myPoints?.[i] ?? '',
   }));
@@ -71,31 +71,50 @@ function card(s, criteria) {
     }
   }));
 
-  const average = s.average === null ? 'not scored' : `average ${s.average.toFixed(1)} from ${s.graders} grader(s)`;
+  let summary = s.myPoints ? 'You have scored this essay.' : 'Not scored by you yet.';
+  if (isAdmin) {
+    summary = s.average === null ? 'not scored' : `average ${s.average.toFixed(1)} from ${s.graders} grader(s)`;
+  }
   return el('div', { className: 'card' },
     el('h3', {}, `#${s.id}`),
-    el('p', { className: 'muted' }, average),
+    el('p', { className: 'muted' }, summary),
     ...(s.name ? [el('p', {}, el('strong', {}, `${s.name} (${s.email})`))] : []),
     s.fileType
       ? el('a', { className: 'btn', href: `/api/admin/file/${s.id}`, target: '_blank' },
         s.fileType === 'application/pdf' ? 'Open PDF' : 'Download Word file')
       : el('div', { className: 'essay' }, s.text),
     form,
-    el('label', {}, 'Status', status));
+    ...(isAdmin ? [el('label', {}, 'Status', status)] : []));
+}
+
+function reviewerRow(email) {
+  const remove = el('button', { type: 'button', className: 'plain' }, 'Remove');
+  remove.addEventListener('click', () => {
+    if (!window.confirm(`Remove ${email}? Scores already given are kept.`)) return;
+    run(async () => {
+      await api('reviewer-remove', { email });
+      $('invite').hidden = true;
+      await load(false);
+    }, `Removed ${email}.`);
+  });
+  return el('p', {}, `${email} `, remove);
 }
 
 // fillSettings is false after scoring so unsaved settings edits are not overwritten.
 async function load(fillSettings = true) {
-  const { email, settings, submissions } = await api('data');
+  const { email, role, settings, submissions, reviewers = [] } = await api('data');
+  const isAdmin = role === 'admin';
+  for (const node of document.querySelectorAll('.admin-only')) node.hidden = !isAdmin;
+  $('reviewers').replaceChildren(...reviewers.map(reviewerRow));
   show('app');
   $('who').textContent = `Logged in as ${email}`;
-  if (fillSettings) {
+  if (fillSettings && isAdmin) {
     $('deadline').value = settings.deadline;
     $('wordLimit').value = settings.wordLimit;
     $('criteria').value = settings.criteria.join('\n');
   }
   $('total').textContent = submissions.length;
-  $('list').replaceChildren(...submissions.map((s) => card(s, settings.criteria)));
+  $('list').replaceChildren(...submissions.map((s) => card(s, settings.criteria, isAdmin)));
 }
 
 $('login').addEventListener('submit', (event) => {
@@ -134,8 +153,21 @@ $('open-change').addEventListener('click', () => {
 $('cancel').addEventListener('click', () => show('app'));
 $('logout').addEventListener('click', () => run(async () => {
   await api('logout', {});
+  $('invite').hidden = true;
+  $('invite').textContent = '';
   show('login');
 }));
+
+$('add-reviewer').addEventListener('submit', (event) => {
+  event.preventDefault();
+  run(async () => {
+    const { email, password } = await api('reviewer', { email: $('reviewer-email').value });
+    await load(false);
+    $('add-reviewer').reset();
+    $('invite').textContent = `Send this to ${email} (shown only once):\n\nJudging page: ${window.location.origin}/admin/\nEmail: ${email}\nTemporary password: ${password}`;
+    $('invite').hidden = false;
+  });
+});
 
 $('settings').addEventListener('submit', (event) => {
   event.preventDefault();

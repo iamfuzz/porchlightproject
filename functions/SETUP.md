@@ -33,7 +33,11 @@ Redeploy after saving so the settings take effect.
 Each admin opens `/admin/` right away and replaces the starting password. Then enter the deadline,
 word limit and judging criteria. The form stays closed until a deadline is set.
 
-## Forgotten password
+## Reviewers
+Admins add reviewers on `/admin/`; no Cloudflare change is needed. A reviewer who forgets their password
+is added again to get a new temporary one.
+
+## Forgotten password (admins)
 In the D1 console run `DELETE FROM admins WHERE email = 'the@address';`
 and log in with the starting password again.
 
