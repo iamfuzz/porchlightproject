@@ -10,6 +10,7 @@ export async function config(env) {
   return json({
     open: isOpen(s.deadline),
     deadline: s.deadline,
+    minWords: s.minWords,
     wordLimit: s.wordLimit,
     criteria: s.criteria,
     turnstileSiteKey: env.TURNSTILE_SITE_KEY || '',
@@ -82,6 +83,9 @@ export async function submit(request, env) {
   } else {
     if (text.length > MAX_TEXT) throw new HttpError(400, 'That essay is too long.');
     const words = text.split(/\s+/).length;
+    if (words < settings.minWords) {
+      throw new HttpError(400, `Your essay is ${words} words; the minimum is ${settings.minWords}.`);
+    }
     if (settings.wordLimit && words > settings.wordLimit) {
       throw new HttpError(400, `Your essay is ${words} words; the limit is ${settings.wordLimit}.`);
     }

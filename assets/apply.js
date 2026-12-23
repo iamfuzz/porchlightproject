@@ -13,6 +13,9 @@ fetch('/api/config').then((r) => r.json()).then((c) => {
     return;
   }
   wordLimit = c.wordLimit;
+  const range = c.minWords && c.wordLimit ? `${c.minWords} to ${c.wordLimit}`
+    : c.minWords ? `at least ${c.minWords}` : c.wordLimit ? `up to ${c.wordLimit}` : '';
+  $('instructions').textContent = `Do one of these, not both.${range ? ` Essays should be ${range} words.` : ''} Leave your name out of the essay.`;
   $('form').hidden = false;
   const script = document.createElement('script');
   script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';

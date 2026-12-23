@@ -193,10 +193,13 @@ async function setStatus(request, env, id) {
 }
 
 async function saveSettings(request, env) {
-  const { deadline = '', wordLimit = 0, criteria = [] } = await request.json();
+  const { deadline = '', minWords = 0, wordLimit = 0, criteria = [] } = await request.json();
   if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) throw new HttpError(400, 'Enter the deadline as a date.');
   if (!Number.isInteger(wordLimit) || wordLimit < 0 || wordLimit > 10000) {
     throw new HttpError(400, 'Word limit must be a whole number.');
+  }
+  if (!Number.isInteger(minWords) || minWords < 0 || minWords > 10000 || (wordLimit && minWords > wordLimit)) {
+    throw new HttpError(400, 'The minimum must be a whole number no higher than the word limit.');
   }
   if (!Array.isArray(criteria) || criteria.length > 10) throw new HttpError(400, 'Use up to 10 criteria.');
   const clean = criteria.map((c) => String(c).trim().slice(0, 200)).filter(Boolean);
@@ -206,6 +209,7 @@ async function saveSettings(request, env) {
     throw new HttpError(400, 'Criteria cannot change after scoring has started.');
   }
   await setSetting(env, 'deadline', deadline);
+  await setSetting(env, 'minWords', String(minWords));
   await setSetting(env, 'wordLimit', String(wordLimit));
   await setSetting(env, 'criteria', JSON.stringify(clean));
   return json({ ok: true });

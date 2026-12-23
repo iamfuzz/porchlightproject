@@ -45,7 +45,9 @@
       <p class="muted">Clearing the deadline closes submissions. These also appear on the rules page.</p>
       <label for="deadline">Deadline (closes 11:59 p.m. Eastern)</label>
       <input id="deadline" type="date" />
-      <label for="wordLimit">Word limit (0 for none; checked automatically for pasted essays only)</label>
+      <label for="minWords">Minimum words (0 for none; checked automatically for pasted essays only)</label>
+      <input id="minWords" type="number" min="0" max="10000" value="400" />
+      <label for="wordLimit">Maximum words (0 for none; checked automatically for pasted essays only)</label>
       <input id="wordLimit" type="number" min="0" max="10000" value="0" />
       <label for="criteria">Judging criteria, one per line (each scored 0 to 10)</label>
       <textarea id="criteria"></textarea>

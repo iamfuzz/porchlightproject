@@ -48,6 +48,7 @@ export async function getSettings(env) {
   const s = Object.fromEntries(results.map((r) => [r.key, r.value]));
   return {
     deadline: s.deadline ?? '2027-02-28',
+    minWords: Number(s.minWords ?? 400),
     wordLimit: Number(s.wordLimit ?? 750),
     criteria: s.criteria ? JSON.parse(s.criteria) : [],
     revealed: s.revealed === '1',

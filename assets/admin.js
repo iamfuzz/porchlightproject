@@ -83,6 +83,7 @@ function card(s, criteria, isAdmin) {
       ? el('a', { className: 'btn', href: `/api/admin/file/${s.id}`, target: '_blank' },
         s.fileType === 'application/pdf' ? 'Open PDF' : 'Download Word file')
       : el('div', { className: 'essay' }, s.text),
+    ...(s.fileType ? [el('p', { className: 'muted' }, 'Uploaded file: length is not checked automatically.')] : []),
     form,
     ...(isAdmin ? [el('label', {}, 'Status', status)] : []));
 }
@@ -110,6 +111,7 @@ async function load(fillSettings = true) {
   $('who').textContent = `Logged in as ${email}`;
   if (fillSettings && isAdmin) {
     $('deadline').value = settings.deadline;
+    $('minWords').value = settings.minWords;
     $('wordLimit').value = settings.wordLimit;
     $('criteria').value = settings.criteria.join('\n');
   }
@@ -174,6 +176,7 @@ $('settings').addEventListener('submit', (event) => {
   run(async () => {
     await api('settings', {
       deadline: $('deadline').value,
+      minWords: Number($('minWords').value),
       wordLimit: Number($('wordLimit').value),
       criteria: $('criteria').value.split('\n').map((c) => c.trim()).filter(Boolean),
     });
