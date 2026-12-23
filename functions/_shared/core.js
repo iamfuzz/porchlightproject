@@ -46,7 +46,7 @@ export async function getSettings(env) {
   const { results } = await env.DB.prepare('SELECT key, value FROM settings').all();
   const s = Object.fromEntries(results.map((r) => [r.key, r.value]));
   return {
-    deadline: s.deadline || '',
+    deadline: s.deadline ?? '2027-02-28',
     wordLimit: Number(s.wordLimit) || 0,
     criteria: s.criteria ? JSON.parse(s.criteria) : [],
     revealed: s.revealed === '1',
@@ -58,7 +58,7 @@ export const setSetting = (env, key, value) =>
     .bind(key, value)
     .run();
 
-// Submissions stay closed until a deadline is set. The deadline day counts, in Hayesville (Eastern) time.
+// A cleared deadline closes submissions. The deadline day counts, in Hayesville (Eastern) time.
 export function isOpen(deadline, now = new Date()) {
   if (!deadline) return false;
   const today = new Intl.DateTimeFormat('en-CA', {
