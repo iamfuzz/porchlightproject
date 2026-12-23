@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Scholarship Judging</title>
+  <link rel="stylesheet" href="/assets/site.css" />
+</head>
+<body>
+<header><a href="/">Home</a><a href="/admin/">Admin</a></header>
+<main class="wide">
+  <h1>Scholarship judging</h1>
+  <p id="message" class="message" role="status"></p>
+
+  <form id="login" class="card" hidden>
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="username" required />
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required />
+    <button type="submit">Log in</button>
+  </form>
+
+  <form id="change" class="card" hidden>
+    <h2>Change password</h2>
+    <label for="current">Current password</label>
+    <input id="current" type="password" autocomplete="current-password" required />
+    <label for="next">New password (at least 10 characters)</label>
+    <input id="next" type="password" autocomplete="new-password" minlength="10" required />
+    <label for="again">New password again</label>
+    <input id="again" type="password" autocomplete="new-password" minlength="10" required />
+    <button type="submit">Save password</button>
+    <button type="button" class="plain" id="cancel">Cancel</button>
+  </form>
+
+  <div id="app" hidden>
+    <p>
+      <span id="who" class="muted"></span><br />
+      <button class="plain" id="open-change">Change password</button>
+      <button class="plain" id="logout">Log out</button>
+    </p>
+
+    <form id="settings" class="card admin-only" hidden>
+      <h2>Scholarship settings</h2>
+      <p class="muted">Clearing the deadline closes submissions. These also appear on the rules page.</p>
+      <label for="deadline">Deadline (closes 11:59 p.m. Eastern)</label>
+      <input id="deadline" type="date" />
+      <label for="minWords">Minimum words (0 for none; checked automatically for pasted essays only)</label>
+      <input id="minWords" type="number" min="0" max="10000" value="400" />
+      <label for="wordLimit">Maximum words (0 for none; checked automatically for pasted essays only)</label>
+      <input id="wordLimit" type="number" min="0" max="10000" value="0" />
+      <label for="criteria">Judging criteria, one per line (each scored 0 to 10)</label>
+      <textarea id="criteria"></textarea>
+      <button type="submit">Save settings</button>
+    </form>
+
+    <div class="card admin-only" hidden>
+      <h2>Reviewers</h2>
+      <p class="muted">Reviewers can only read essays and score them. You get a temporary password to send them; they choose their own at first login. Adding an existing reviewer again gives a new temporary password.</p>
+      <form id="add-reviewer">
+        <label for="reviewer-email">Reviewer's email</label>
+        <input id="reviewer-email" type="email" maxlength="200" autocomplete="off" required />
+        <button type="submit">Add reviewer</button>
+      </form>
+      <p id="invite" class="essay" hidden></p>
+      <div id="reviewers"></div>
+    </div>
+
+    <div class="card">
+      <h2>Essays (<span id="total">0</span>)</h2>
+      <p class="muted">Score each essay from 0 to 10. Names are hidden. Preview documents; do not enable editing or macros.</p>
+      <div class="admin-only" hidden>
+        <p class="muted">Ranked by average score.</p>
+        <button id="reveal">Reveal winners</button>
+        <a class="btn" href="/api/admin/export">Download CSV</a>
+      </div>
+    </div>
+    <div id="list"></div>
+
+    <div class="card admin-only" hidden>
+      <h2>After the award</h2>
+      <p>Download the CSV and any documents you must keep first. Deleting cannot be undone from this page.</p>
+      <button class="plain" id="delete-all">Delete all submissions</button>
+    </div>
+  </div>
+</main>
+<script src="/assets/admin.js"></script>
+</body>
+</html>

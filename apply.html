@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apply | The Porch Light Project</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/site.css" />
+</head>
+<body>
+<header><a href="/">Home</a><a href="/rules">Rules</a></header>
+<main>
+  <h1>Apply for the Brady Smith Memorial Scholarship</h1>
+  <p>For members of the <strong>Hayesville High School Class of 2027</strong>. Read the <a href="/rules">rules</a> first.</p>
+  <p id="closed" class="card" hidden>Submissions are not open right now. Please check back soon.</p>
+
+  <form id="form" class="card" hidden>
+    <label for="name">Full name</label>
+    <input id="name" name="name" maxlength="100" autocomplete="name" required />
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" maxlength="200" autocomplete="email" required />
+
+    <h2>Your essay</h2>
+    <p><strong>What legacy do you hope to leave behind, and how are your experiences, values, and aspirations shaping the impact you want to make on your community and the world?</strong></p>
+    <p>Reflect on the people, challenges, or experiences that have influenced the person you are becoming. Describe the change you hope to create, the actions you are taking—or plan to take—to make that change possible, and why leaving this legacy matters to you.</p>
+    <p class="muted" id="instructions">Do one of these, not both. Essays should be 400 to 750 words. Leave your name out of the essay.</p>
+    <label for="file">Upload a PDF or Word (.docx) file, up to 5 MB</label>
+    <input id="file" name="file" type="file" accept=".pdf,.docx" />
+    <label for="essay">Or paste your essay</label>
+    <textarea id="essay" name="essay" maxlength="60000"></textarea>
+    <p class="muted" id="count"></p>
+
+    <label class="check"><input type="checkbox" name="eligible" value="yes" required /> I am a member of the Hayesville High School Class of 2027.</label>
+    <label class="check"><input type="checkbox" name="consent" value="yes" required /> I have read the rules, this essay is my own work, and if I am under 18 my parent or guardian has given permission to apply.</label>
+
+    <div id="turnstile"></div>
+    <button type="submit">Submit essay</button>
+    <p id="message" class="message" role="status"></p>
+  </form>
+
+  <div id="done" class="card" hidden>
+    <h2>We received your essay</h2>
+    <p>Your confirmation number is <strong id="number"></strong>. Write it down or take a screenshot; we do not email it.</p>
+  </div>
+</main>
+<script src="/assets/apply.js"></script>
+</body>
+</html>
